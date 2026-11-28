@@ -1,0 +1,6 @@
+{
+  "name": "Blossom Inn Lodge",
+  "description": "Premium hospitality, online room & PG booking, staff operations, and multi-branch management for Blossom Inn Lodge in Dhankawadi and Nahre, Pune.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

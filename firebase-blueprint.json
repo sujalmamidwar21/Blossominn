@@ -1,0 +1,412 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized Super Admin user record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer user account profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["customer"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Lodge staff account managed exclusively by Admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "staffId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "googleEmail": { "type": "string", "maxLength": 200 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "active": { "type": "boolean" },
+        "authUid": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "staffId", "username", "name", "email", "branchId", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "StaffDirectoryEntry": {
+      "title": "StaffDirectoryEntry",
+      "description": "Minimal non-PII staff lookup record mapping Staff ID or username to login email",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "staffId": { "type": "string", "maxLength": 40 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "active": { "type": "boolean" }
+      },
+      "required": ["email", "staffId", "branchId", "active"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Lodge branch configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "name": { "type": "string", "maxLength": 120 },
+        "shortName": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "mapsUrl": { "type": "string", "maxLength": 500 },
+        "totalRooms": { "type": "number" },
+        "totalPgRooms": { "type": "number" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "address", "phone", "totalRooms", "totalPgRooms", "updatedAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Individual lodge room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "roomNumber": { "type": "string", "maxLength": 20 },
+        "roomType": { "type": "string", "maxLength": 60 },
+        "price": { "type": "number" },
+        "threeHourPrice": { "type": "number" },
+        "beds": { "type": "number" },
+        "extraBedAvailable": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Available", "Occupied", "Reserved", "Cleaning", "Maintenance"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "amenities": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "branchId", "roomNumber", "roomType", "price", "beds", "extraBedAvailable", "status", "updatedAt"]
+    },
+    "PgRoom": {
+      "title": "PgRoom",
+      "description": "PG Room in Nahre branch with 3 beds and up to 2 extra beds",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "branchId": { "type": "string", "enum": ["nahre"] },
+        "roomNumber": { "type": "string", "maxLength": 20 },
+        "standardBeds": { "type": "number" },
+        "extraBedsEnabled": { "type": "boolean" },
+        "maxExtraBeds": { "type": "number" },
+        "occupiedBedNumbers": { "type": "array" },
+        "status": { "type": "string", "enum": ["Available", "Occupied", "Reserved", "Cleaning", "Maintenance"] },
+        "roomRate": { "type": "number" },
+        "bedRate": { "type": "number" },
+        "extraBedRate": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "branchId", "roomNumber", "standardBeds", "extraBedsEnabled", "maxExtraBeds", "status", "roomRate", "bedRate", "extraBedRate", "updatedAt"]
+    },
+    "PricingConfig": {
+      "title": "PricingConfig",
+      "description": "Branch pricing configuration managed by Admin",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "fullDayRate": { "type": "number" },
+        "threeHourRate": { "type": "number" },
+        "extraBedRate": { "type": "number" },
+        "pgRoomRate": { "type": "number" },
+        "pgBedRate": { "type": "number" },
+        "pgExtraBedRate": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["branchId", "fullDayRate", "threeHourRate", "extraBedRate", "updatedBy", "updatedAt"]
+    },
+    "PriceHistory": {
+      "title": "PriceHistory",
+      "description": "Immutable price change history log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "oldPrice": { "type": "number" },
+        "newPrice": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "branchId", "category", "oldPrice", "newPrice", "updatedBy", "createdAt"]
+    },
+    "CustomerRecord": {
+      "title": "CustomerRecord",
+      "description": "Customer record stored by staff or online registration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 200 },
+        "aadhaar": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 500 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "enteredByStaffId": { "type": "string", "maxLength": 40 },
+        "enteredByStaffName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "mobile", "branchId", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Room or PG bed booking record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "bookingCode": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerMobile": { "type": "string", "maxLength": 20 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "customerAadhaar": { "type": "string", "maxLength": 20 },
+        "customerAddress": { "type": "string", "maxLength": 500 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "roomId": { "type": "string", "maxLength": 64 },
+        "roomNumber": { "type": "string", "maxLength": 20 },
+        "bookingType": { "type": "string", "enum": ["3-Hour", "Full-Day", "PG"] },
+        "pgBedNumbers": { "type": "array" },
+        "extraBeds": { "type": "number" },
+        "guestsCount": { "type": "number" },
+        "roomsCount": { "type": "number" },
+        "checkInDate": { "type": "string", "maxLength": 20 },
+        "checkInTime": { "type": "string", "maxLength": 20 },
+        "checkOutDate": { "type": "string", "maxLength": 20 },
+        "checkOutTime": { "type": "string", "maxLength": 20 },
+        "startTimestamp": { "type": "number" },
+        "endTimestamp": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "advanceAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Online", "UPI", "Cash", "OYO", "Other"] },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Partially Paid", "Paid", "Failed", "Refunded"] },
+        "bookingStatus": { "type": "string", "enum": ["Pending", "Confirmed", "Checked In", "Checked Out", "Cancelled", "Completed"] },
+        "transactionId": { "type": "string", "maxLength": 120 },
+        "specialRequests": { "type": "string", "maxLength": 500 },
+        "enteredByRole": { "type": "string", "enum": ["customer", "staff", "admin"] },
+        "enteredByStaffId": { "type": "string", "maxLength": 40 },
+        "enteredByStaffName": { "type": "string", "maxLength": 120 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bookingCode", "customerName", "customerMobile", "branchId", "roomId", "roomNumber", "bookingType", "checkInDate", "checkInTime", "checkOutDate", "checkOutTime", "startTimestamp", "endTimestamp", "totalAmount", "advanceAmount", "remainingAmount", "paymentMethod", "paymentStatus", "bookingStatus", "enteredByRole", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AvailabilityLock": {
+      "title": "AvailabilityLock",
+      "description": "PII-free time slot lock for preventing overlapping room or PG bed bookings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "roomId": { "type": "string", "maxLength": 64 },
+        "bookingType": { "type": "string", "enum": ["3-Hour", "Full-Day", "PG"] },
+        "pgBedNumbers": { "type": "array" },
+        "startTimestamp": { "type": "number" },
+        "endTimestamp": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bookingId", "userId", "branchId", "roomId", "bookingType", "startTimestamp", "endTimestamp", "active", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment ledger record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "bookingCode": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "method": { "type": "string", "enum": ["Online", "UPI", "Cash", "OYO", "Other"] },
+        "status": { "type": "string", "enum": ["Pending", "Partially Paid", "Paid", "Failed", "Refunded"] },
+        "transactionId": { "type": "string", "maxLength": 120 },
+        "paymentDate": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bookingId", "bookingCode", "branchId", "totalAmount", "paidAmount", "remainingAmount", "method", "status", "paymentDate", "createdBy", "createdAt", "updatedAt"]
+    },
+    "WebsiteImage": {
+      "title": "WebsiteImage",
+      "description": "Website gallery, room, and hero media managed by Admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "url": { "type": "string", "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 300 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre", "all"] },
+        "category": { "type": "string", "enum": ["hero", "room", "pg", "exterior", "interior"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "isHero": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "url", "branchId", "category", "title", "isHero", "createdBy", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global website content and contact configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "siteName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "supportEmail": { "type": "string", "maxLength": 200 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "dhankawadiPhone": { "type": "string", "maxLength": 30 },
+        "nahrePhone": { "type": "string", "maxLength": 30 },
+        "dhankawadiAddress": { "type": "string", "maxLength": 300 },
+        "nahreAddress": { "type": "string", "maxLength": 300 },
+        "dhankawadiMapsUrl": { "type": "string", "maxLength": 500 },
+        "nahreMapsUrl": { "type": "string", "maxLength": 500 },
+        "cancellationPolicy": { "type": "string", "maxLength": 1000 },
+        "aboutStory": { "type": "string", "maxLength": 2000 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "siteName", "tagline", "supportEmail", "updatedBy", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable audit log for staff and admin actions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorRole": { "type": "string", "enum": ["staff", "admin"] },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "staffId": { "type": "string", "maxLength": 40 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre", "all"] },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorRole", "actorName", "branchId", "action", "targetCollection", "targetId", "createdAt"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Verified guest feedback and ratings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "branchId": { "type": "string", "enum": ["dhankawadi", "nahre"] },
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "customerName", "branchId", "rating", "comment", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Super admin registry"
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer profiles isolated to owner and admin"
+    },
+    "/staff/{staffDocId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Staff accounts managed by Admin only"
+    },
+    "/staff_directory/{lookupKey}": {
+      "schema": { "$ref": "#/entities/StaffDirectoryEntry" },
+      "description": "Single-doc lookup mapping Staff ID or username to login email"
+    },
+    "/branches/{branchId}": {
+      "schema": { "$ref": "#/entities/Branch" },
+      "description": "Lodge branches (dhankawadi and nahre)"
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Rooms across both branches"
+    },
+    "/pg_rooms/{pgRoomId}": {
+      "schema": { "$ref": "#/entities/PgRoom" },
+      "description": "PG rooms and bed availability at Nahre"
+    },
+    "/pricing/{branchId}": {
+      "schema": { "$ref": "#/entities/PricingConfig" },
+      "description": "Admin-configurable rates per branch"
+    },
+    "/price_history/{historyId}": {
+      "schema": { "$ref": "#/entities/PriceHistory" },
+      "description": "Audit log of rate updates"
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/CustomerRecord" },
+      "description": "Customer records (staff create-only, admin full control)"
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Bookings (staff create-only, owner read/cancel, admin full control)"
+    },
+    "/availability_locks/{lockId}": {
+      "schema": { "$ref": "#/entities/AvailabilityLock" },
+      "description": "PII-free booking time locks for overlap prevention"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment records (staff create-only, admin edit/verify)"
+    },
+    "/website_images/{imageId}": {
+      "schema": { "$ref": "#/entities/WebsiteImage" },
+      "description": "Hotel and room gallery media managed by Admin"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Website content and contact links managed by Admin"
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable staff and admin audit logs"
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/Feedback" },
+      "description": "Customer reviews and ratings"
+    }
+  }
+}
