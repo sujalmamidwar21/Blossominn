@@ -388,7 +388,7 @@ export function AdminDashboard() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-1.5 bg-stone-100 dark:bg-[#191714] p-1.5 rounded-xl">
+      <div className="flex gap-1.5 bg-stone-100 dark:bg-[#191714] p-1.5 rounded-xl overflow-x-auto no-scrollbar flex-nowrap lg:flex-wrap">
         {([
           { id: 'analytics', label: 'Analytics & Reports' },
           { id: 'bookings', label: `Bookings (${bookings.length})` },
@@ -406,7 +406,7 @@ export function AdminDashboard() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               tab === t.id
                 ? 'bg-white dark:bg-[#2A2622] text-stone-900 dark:text-stone-100 shadow-sm'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'

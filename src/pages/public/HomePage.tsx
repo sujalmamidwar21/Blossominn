@@ -1,12 +1,19 @@
-import { ArrowRight, BedDouble, Clock, MapPin, ShieldCheck, Star } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, BedDouble, Calendar, Clock, MapPin, Phone, ShieldCheck, Star } from 'lucide-react';
 import { useLodge } from '../../context/LodgeContext';
 import { LodgeImage } from '../../components/LodgeImage';
 import { deriveLiveRoomStatus } from '../../utils/bookingLogic';
 import { REAL_LODGE_PHOTOS } from '../../data/seedCatalog';
+import { BookingType, BranchId } from '../../types/lodge';
 
 export function HomePage() {
   const { navigate, branches, rooms, pgRooms, pricing, images, locks, feedback, settings } =
     useLodge();
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const [quickBranch, setQuickBranch] = useState<BranchId>('dhankawadi');
+  const [quickStayType, setQuickStayType] = useState<BookingType>('Full-Day');
+  const [quickDate, setQuickDate] = useState<string>(todayStr);
 
   const heroImg =
     images.find((i) => i.isHero)?.url || images[0]?.url || REAL_LODGE_PHOTOS.roomDeskAc;
@@ -22,10 +29,21 @@ export function HomePage() {
   const dkBranch = branches.find((b) => b.id === 'dhankawadi');
   const nhBranch = branches.find((b) => b.id === 'nahre');
 
+  const handleQuickFind = (e: React.FormEvent) => {
+    e.preventDefault();
+    const resolvedType: BookingType =
+      quickBranch !== 'nahre' && quickStayType === 'PG' ? 'Full-Day' : quickStayType;
+    navigate('booking', {
+      branch: quickBranch,
+      bookingType: resolvedType,
+      checkInDate: quickDate,
+    });
+  };
+
   return (
-    <div className="space-y-20 pb-20">
+    <div className="space-y-14 sm:space-y-20 pb-16 sm:pb-20">
       {/* Hero Section */}
-      <section className="relative min-h-[540px] lg:min-h-[620px] flex items-end overflow-hidden bg-[#141210]">
+      <section className="relative min-h-[440px] sm:min-h-[540px] lg:min-h-[600px] flex items-end overflow-hidden bg-[#141210]">
         <LodgeImage
           src={heroImg}
           alt="Blossom Inn Lodge signature bedroom"
@@ -62,6 +80,85 @@ export function HomePage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Quick Stay Finder Strip (Mobile & Desktop) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 sm:-mt-10 relative z-20">
+        <form
+          onSubmit={handleQuickFind}
+          className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#191714] shadow-lg shadow-black/5 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end"
+        >
+          <div>
+            <label
+              htmlFor="quick-branch"
+              className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5"
+            >
+              Select Location
+            </label>
+            <select
+              id="quick-branch"
+              value={quickBranch}
+              onChange={(e) => {
+                const next = e.target.value as BranchId;
+                setQuickBranch(next);
+                if (next !== 'nahre' && quickStayType === 'PG') {
+                  setQuickStayType('Full-Day');
+                }
+              }}
+              className="w-full min-h-[44px] px-3 py-2.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#141210] text-base sm:text-sm text-stone-900 dark:text-stone-100"
+            >
+              <option value="dhankawadi">Dhankawadi (₹{dkPricing?.fullDayRate ?? 1200})</option>
+              <option value="nahre">Nahre &amp; PG (₹{nhPricing?.fullDayRate ?? 800})</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="quick-stay-type"
+              className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5"
+            >
+              Stay Format
+            </label>
+            <select
+              id="quick-stay-type"
+              value={quickStayType}
+              onChange={(e) => setQuickStayType(e.target.value as BookingType)}
+              className="w-full min-h-[44px] px-3 py-2.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#141210] text-base sm:text-sm text-stone-900 dark:text-stone-100"
+            >
+              <option value="Full-Day">Full-Day (12 PM → 11 AM)</option>
+              <option value="3-Hour">3-Hour Express Stay</option>
+              {quickBranch === 'nahre' && <option value="PG">Nahre PG Bed</option>}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="quick-date"
+              className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5"
+            >
+              Check-in Date
+            </label>
+            <div className="relative">
+              <Calendar className="w-4 h-4 text-[#B88E41] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="quick-date"
+                type="date"
+                min={todayStr}
+                value={quickDate}
+                onChange={(e) => setQuickDate(e.target.value)}
+                className="w-full min-h-[44px] pl-9 pr-3 py-2.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#141210] text-base sm:text-sm text-stone-900 dark:text-stone-100"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full min-h-[44px] px-5 py-2.5 rounded-lg bg-[#161412] dark:bg-[#B88E41] text-white dark:text-[#11100E] text-sm font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            Check Availability
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </form>
       </section>
 
       {/* Two Lodge Locations Section */}
@@ -111,6 +208,13 @@ export function HomePage() {
                   <MapPin className="w-4 h-4 shrink-0 text-[#B88E41] mt-0.5" />
                   <span>{settings.dhankawadiAddress}</span>
                 </p>
+                <a
+                  href={`tel:${(settings.dhankawadiPhone || '+918669948999').replace(/\s+/g, '')}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono-num font-medium text-stone-700 dark:text-stone-300 hover:text-[#B88E41]"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#B88E41]" />
+                  {settings.dhankawadiPhone}
+                </a>
               </div>
 
               <div className="pt-4 border-t border-stone-200/80 dark:border-stone-800 flex flex-wrap items-center justify-between gap-4">
@@ -175,6 +279,13 @@ export function HomePage() {
                   <MapPin className="w-4 h-4 shrink-0 text-[#B88E41] mt-0.5" />
                   <span>{settings.nahreAddress}</span>
                 </p>
+                <a
+                  href={`tel:${(settings.nahrePhone || '+918669948998').replace(/\s+/g, '')}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono-num font-medium text-stone-700 dark:text-stone-300 hover:text-[#B88E41]"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#B88E41]" />
+                  {settings.nahrePhone}
+                </a>
               </div>
 
               <div className="pt-4 border-t border-stone-200/80 dark:border-stone-800 flex flex-wrap items-center justify-between gap-4">

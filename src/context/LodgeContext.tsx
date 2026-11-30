@@ -4,6 +4,7 @@ import { auth } from '../firebase';
 import {
   AppPage,
   AvailabilityLock,
+  BookingType,
   BranchId,
   BranchInfo,
   FeedbackEntry,
@@ -30,13 +31,53 @@ import {
   seedInitialFirestoreData,
 } from '../services/lodgeService';
 
+const VALID_PAGES = new Set<AppPage>([
+  'home',
+  'about',
+  'dhankawadi',
+  'nahre',
+  'room-details',
+  'gallery',
+  'booking',
+  'contact',
+  'customer-register',
+  'customer-login',
+  'customer-profile',
+  'my-bookings',
+  'staff-login',
+  'staff-dashboard',
+  'admin-login',
+  'admin-dashboard',
+]);
+
+function readPageFromHash(): AppPage {
+  if (typeof window === 'undefined') return 'home';
+  const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0].trim() as AppPage;
+  return VALID_PAGES.has(raw) ? raw : 'home';
+}
+
+export interface BookingDraft {
+  bookingType?: BookingType;
+  checkInDate?: string;
+  nonce?: number;
+}
+
 interface LodgeContextValue {
   page: AppPage;
-  navigate: (next: AppPage, opts?: { branch?: BranchId; room?: Room | null }) => void;
+  navigate: (
+    next: AppPage,
+    opts?: {
+      branch?: BranchId;
+      room?: Room | null;
+      bookingType?: BookingType;
+      checkInDate?: string;
+    },
+  ) => void;
   selectedBranch: BranchId;
   setSelectedBranch: (b: BranchId) => void;
   selectedRoom: Room | null;
   setSelectedRoom: (r: Room | null) => void;
+  bookingDraft: BookingDraft | null;
   darkMode: boolean;
   toggleDarkMode: () => void;
 
@@ -67,10 +108,17 @@ interface LodgeContextValue {
 const LodgeContext = createContext<LodgeContextValue | null>(null);
 
 export function LodgeProvider({ children }: { children: React.ReactNode }) {
-  const [page, setPage] = useState<AppPage>('home');
+  const [page, setPage] = useState<AppPage>(() => readPageFromHash());
   const [selectedBranch, setSelectedBranch] = useState<BranchId>('dhankawadi');
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
-  const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('blossom_theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -93,7 +141,23 @@ export function LodgeProvider({ children }: { children: React.ReactNode }) {
     const root = document.documentElement;
     if (darkMode) root.classList.add('dark');
     else root.classList.remove('dark');
+    try {
+      window.localStorage.setItem('blossom_theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
   }, [darkMode]);
+
+  // Keep browser Back / Forward / swipe-back in sync with app pages
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = readPageFromHash();
+      setPage(next);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const refreshCatalog = useCallback(async () => {
     setCatalogLoading(true);
@@ -157,10 +221,29 @@ export function LodgeProvider({ children }: { children: React.ReactNode }) {
   }, [refreshUserRole]);
 
   const navigate = useCallback(
-    (next: AppPage, opts?: { branch?: BranchId; room?: Room | null }) => {
+    (
+      next: AppPage,
+      opts?: {
+        branch?: BranchId;
+        room?: Room | null;
+        bookingType?: BookingType;
+        checkInDate?: string;
+      },
+    ) => {
       if (opts?.branch) setSelectedBranch(opts.branch);
       if (opts && 'room' in opts) setSelectedRoom(opts.room ?? null);
+      if (opts?.bookingType || opts?.checkInDate) {
+        setBookingDraft({
+          bookingType: opts.bookingType,
+          checkInDate: opts.checkInDate,
+          nonce: Date.now(),
+        });
+      }
       setPage(next);
+      const targetHash = next === 'home' ? '#/' : `#/${next}`;
+      if (typeof window !== 'undefined' && window.location.hash !== targetHash) {
+        window.history.pushState(null, '', targetHash);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [],
@@ -177,6 +260,9 @@ export function LodgeProvider({ children }: { children: React.ReactNode }) {
     setStaffProfile(null);
     setUserProfile(null);
     setPage('home');
+    if (typeof window !== 'undefined') {
+      window.history.pushState(null, '', '#/');
+    }
   }, []);
 
   return (
@@ -188,6 +274,7 @@ export function LodgeProvider({ children }: { children: React.ReactNode }) {
         setSelectedBranch,
         selectedRoom,
         setSelectedRoom,
+        bookingDraft,
         darkMode,
         toggleDarkMode,
         firebaseUser,

@@ -49,9 +49,12 @@ export function Footer() {
           <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
             {settings.dhankawadiAddress}
           </p>
-          <p className="font-mono-num text-sm font-medium text-[#161412] dark:text-[#F4EFE6]">
+          <a
+            href={`tel:${(settings.dhankawadiPhone || '+918669948999').replace(/\s+/g, '')}`}
+            className="inline-block font-mono-num text-sm font-medium text-[#161412] dark:text-[#F4EFE6] hover:text-[#B88E41] py-1"
+          >
             {settings.dhankawadiPhone}
-          </p>
+          </a>
         </div>
 
         <div className="space-y-2.5">
@@ -61,9 +64,12 @@ export function Footer() {
           <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
             {settings.nahreAddress}
           </p>
-          <p className="font-mono-num text-sm font-medium text-[#161412] dark:text-[#F4EFE6]">
+          <a
+            href={`tel:${(settings.nahrePhone || '+918669948994').replace(/\s+/g, '')}`}
+            className="inline-block font-mono-num text-sm font-medium text-[#161412] dark:text-[#F4EFE6] hover:text-[#B88E41] py-1"
+          >
             {settings.nahrePhone}
-          </p>
+          </a>
         </div>
       </div>
       <div className="border-t border-stone-200/80 dark:border-stone-800/80">

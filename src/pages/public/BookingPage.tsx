@@ -21,6 +21,7 @@ export function BookingPage() {
   const {
     selectedBranch,
     selectedRoom,
+    bookingDraft,
     rooms,
     pgRooms,
     pricing,
@@ -36,10 +37,12 @@ export function BookingPage() {
   const tomorrow = addDaysToDateStr(today, 1);
 
   const [branchId, setBranchId] = useState<BranchId>(selectedBranch);
-  const [bookingType, setBookingType] = useState<BookingType>('Full-Day');
-  const [checkInDate, setCheckInDate] = useState(today);
+  const [bookingType, setBookingType] = useState<BookingType>(bookingDraft?.bookingType || 'Full-Day');
+  const [checkInDate, setCheckInDate] = useState(bookingDraft?.checkInDate || today);
   const [checkInTime, setCheckInTime] = useState('12:00');
-  const [checkOutDate, setCheckOutDate] = useState(tomorrow);
+  const [checkOutDate, setCheckOutDate] = useState(
+    addDaysToDateStr(bookingDraft?.checkInDate || today, 1),
+  );
 
   const [selectedRoomId, setSelectedRoomId] = useState<string>(selectedRoom?.id || '');
   const [selectedPgRoomId, setSelectedPgRoomId] = useState<string>(pgRooms[0]?.id || 'nh-pg-1');
@@ -67,6 +70,20 @@ export function BookingPage() {
       setSelectedRoomId(selectedRoom.id);
     }
   }, [selectedRoom]);
+
+  useEffect(() => {
+    setBranchId(selectedBranch);
+  }, [selectedBranch]);
+
+  useEffect(() => {
+    if (bookingDraft?.bookingType) {
+      setBookingType(bookingDraft.bookingType);
+    }
+    if (bookingDraft?.checkInDate) {
+      setCheckInDate(bookingDraft.checkInDate);
+      setCheckOutDate(addDaysToDateStr(bookingDraft.checkInDate, 1));
+    }
+  }, [bookingDraft]);
 
   useEffect(() => {
     if (userProfile) {
@@ -290,14 +307,41 @@ export function BookingPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      <div className="border-b border-stone-200 dark:border-stone-800 pb-5">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#9A722C] dark:text-[#D4AF37]">
-          Instant Room Reservation
-        </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold">
-          Book Your Stay at Blossom Inn Lodge
-        </h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6 sm:space-y-8">
+      <div className="border-b border-stone-200 dark:border-stone-800 pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#9A722C] dark:text-[#D4AF37]">
+            Instant Room Reservation
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold">
+            Book Your Stay at Blossom Inn Lodge
+          </h1>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-stone-500 dark:text-stone-400">
+          <span className="font-medium text-stone-900 dark:text-stone-100">1. Stay</span>
+          <span aria-hidden="true">→</span>
+          <span>2. Room</span>
+          <span aria-hidden="true">→</span>
+          <span>3. Guest &amp; Pay</span>
+        </div>
+      </div>
+
+      {/* Mobile Live Total Jump Bar */}
+      <div className="lg:hidden rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#191714] p-3.5 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] text-stone-500 dark:text-stone-400">
+            {branchId === 'dhankawadi' ? 'Dhankawadi' : 'Nahre'} · {bookingType}
+          </p>
+          <p className="font-mono-num text-lg font-semibold text-[#161412] dark:text-[#F4EFE6]">
+            ₹{priceBreakdown.totalAmount.toLocaleString('en-IN')}
+          </p>
+        </div>
+        <a
+          href="#booking-summary"
+          className="min-h-[40px] px-4 py-2 rounded-lg bg-[#B88E41] text-white text-xs font-semibold inline-flex items-center whitespace-nowrap"
+        >
+          Review &amp; Pay ↓
+        </a>
       </div>
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -652,13 +696,18 @@ export function BookingPage() {
         </div>
 
         {/* Right Summary Column */}
-        <aside className="lg:col-span-4 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#191714] p-6 space-y-5 lg:sticky lg:top-24">
+        <aside
+          id="booking-summary"
+          className="lg:col-span-4 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#191714] p-6 space-y-5 lg:sticky lg:top-24 scroll-mt-20"
+        >
           <h2 className="font-display text-2xl font-semibold">Reservation Summary</h2>
 
           <div className="space-y-2.5 text-sm border-y border-stone-200 dark:border-stone-800 py-4">
             <div className="flex justify-between">
               <span className="text-stone-500">Branch</span>
-              <span className="font-medium capitalize">{branchId}</span>
+              <span className="font-medium">
+                {branchId === 'dhankawadi' ? 'Dhankawadi' : 'Nahre'}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-stone-500">Stay Type</span>

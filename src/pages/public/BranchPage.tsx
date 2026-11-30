@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BedDouble, Check, ExternalLink, MapPin, Phone } from 'lucide-react';
+import { BedDouble, Check, ExternalLink, MapPin, MessageCircle, Phone, Search } from 'lucide-react';
 import { useLodge } from '../../context/LodgeContext';
 import { BranchId, RoomStatus } from '../../types/lodge';
 import { LodgeImage } from '../../components/LodgeImage';
@@ -8,6 +8,8 @@ import { deriveLiveRoomStatus, getAvailablePgBedsForWindow, computeFullDaySchedu
 export function BranchPage({ branchId }: { branchId: BranchId }) {
   const { branches, rooms, pgRooms, pricing, locks, settings, navigate } = useLodge();
   const [statusFilter, setStatusFilter] = useState<'All' | RoomStatus>('All');
+  const [roomQuery, setRoomQuery] = useState('');
+  const [acFilter, setAcFilter] = useState<'all' | 'ac' | 'non-ac'>('all');
 
   const branch = branches.find((b) => b.id === branchId)!;
   const branchRooms = rooms.filter((r) => r.branchId === branchId);
@@ -21,10 +23,18 @@ export function BranchPage({ branchId }: { branchId: BranchId }) {
     liveStatus: deriveLiveRoomStatus(r, locks),
   }));
 
-  const filteredRooms =
-    statusFilter === 'All'
-      ? roomsWithStatus
-      : roomsWithStatus.filter((x) => x.liveStatus === statusFilter);
+  const filteredRooms = roomsWithStatus.filter(({ room, liveStatus }) => {
+    const statusOk = statusFilter === 'All' || liveStatus === statusFilter;
+    const q = roomQuery.trim().toLowerCase();
+    const queryOk =
+      !q ||
+      room.roomNumber.toLowerCase().includes(q) ||
+      room.roomType.toLowerCase().includes(q);
+    const isAcRoom = !room.roomType.toLowerCase().includes('non-ac') && !room.roomType.toLowerCase().includes('comfort standard');
+    const acOk =
+      acFilter === 'all' || (acFilter === 'ac' ? isAcRoom : !isAcRoom);
+    return statusOk && queryOk && acOk;
+  });
 
   const counts = {
     Available: roomsWithStatus.filter((x) => x.liveStatus === 'Available').length,
@@ -68,26 +78,38 @@ export function BranchPage({ branchId }: { branchId: BranchId }) {
               <MapPin className="w-4 h-4 text-[#B88E41]" />
               {branchId === 'dhankawadi' ? settings.dhankawadiAddress : settings.nahreAddress}
             </span>
-            <span className="flex items-center gap-1.5 font-mono-num">
+            <a
+              href={`tel:${((branchId === 'dhankawadi' ? settings.dhankawadiPhone : settings.nahrePhone) || '').replace(/\s+/g, '')}`}
+              className="flex items-center gap-1.5 font-mono-num hover:text-[#B88E41] font-medium"
+            >
               <Phone className="w-4 h-4 text-[#B88E41]" />
               {branchId === 'dhankawadi' ? settings.dhankawadiPhone : settings.nahrePhone}
-            </span>
+            </a>
           </div>
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => navigate('booking', { branch: branchId })}
-              className="px-5 py-2.5 rounded-lg bg-[#161412] dark:bg-[#B88E41] text-white dark:text-[#11100E] text-xs font-semibold hover:opacity-90"
+              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#161412] dark:bg-[#B88E41] text-white dark:text-[#11100E] text-xs font-semibold hover:opacity-90 whitespace-nowrap"
             >
               Book {branch.shortName} Now
             </button>
             <a
+              href={`https://wa.me/${branchId === 'dhankawadi' ? (settings.whatsappNumber || '918669948999') : '918669948994'}`}
+              target="_blank"
+              rel="noreferrer"
+              className="min-h-[44px] px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-700 whitespace-nowrap"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              WhatsApp
+            </a>
+            <a
               href={branchId === 'dhankawadi' ? settings.dhankawadiMapsUrl : settings.nahreMapsUrl}
               target="_blank"
               rel="noreferrer"
-              className="px-5 py-2.5 rounded-lg border border-stone-300 dark:border-stone-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-stone-50 dark:hover:bg-stone-800"
+              className="min-h-[44px] px-4 py-2.5 rounded-lg border border-stone-300 dark:border-stone-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-stone-50 dark:hover:bg-stone-800 whitespace-nowrap"
             >
-              Open in Google Maps
+              Directions
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
@@ -125,18 +147,18 @@ export function BranchPage({ branchId }: { branchId: BranchId }) {
 
       {/* Live Room Availability Grid */}
       <div className="space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold">
             All {branchRooms.length} Rooms — Live Status
           </h2>
-          <div className="flex flex-wrap items-center gap-1.5 bg-stone-100 dark:bg-[#191714] p-1 rounded-lg">
+          <div className="flex items-center gap-1.5 bg-stone-100 dark:bg-[#191714] p-1 rounded-lg overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap">
             {(['All', 'Available', 'Occupied', 'Reserved', 'Cleaning', 'Maintenance'] as const).map(
               (st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     statusFilter === st
                       ? 'bg-white dark:bg-[#2A2622] text-stone-900 dark:text-stone-100 shadow-sm'
                       : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'
@@ -146,6 +168,40 @@ export function BranchPage({ branchId }: { branchId: BranchId }) {
                 </button>
               ),
             )}
+          </div>
+        </div>
+
+        {/* Search & AC Filter Toolbar */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="relative flex-1 sm:max-w-xs">
+            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={roomQuery}
+              onChange={(e) => setRoomQuery(e.target.value)}
+              placeholder="Search room number (e.g. 101)..."
+              className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#191714] text-base sm:text-xs"
+            />
+          </div>
+          <div className="flex items-center gap-1 bg-stone-100 dark:bg-[#191714] p-1 rounded-lg self-start">
+            {([
+              { id: 'all', label: 'All Types' },
+              { id: 'ac', label: 'AC Rooms' },
+              { id: 'non-ac', label: 'Non-AC / Standard' },
+            ] as const).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setAcFilter(opt.id)}
+                className={`min-h-[36px] px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
+                  acFilter === opt.id
+                    ? 'bg-white dark:bg-[#2A2622] text-stone-900 dark:text-stone-100 shadow-sm'
+                    : 'text-stone-600 dark:text-stone-400'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
         </div>
 

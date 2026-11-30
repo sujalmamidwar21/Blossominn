@@ -76,8 +76,18 @@ export function Navbar() {
         setMenuOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setMobileNavOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const handleSelect = (target: AppPage) => {
@@ -95,7 +105,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 no-print bg-[#FAF8F5]/95 dark:bg-[#11100E]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800/80">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-8">
         {/* Zone 1: Brand Wordmark */}
         <button
           type="button"
@@ -157,7 +167,7 @@ export function Navbar() {
             type="button"
             onClick={toggleDarkMode}
             aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="p-2 rounded-lg border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+            className="min-w-[40px] min-h-[40px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-lg border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -169,7 +179,7 @@ export function Navbar() {
               onClick={() => setMenuOpen((v) => !v)}
               aria-label="Open account and portal menu"
               aria-expanded={menuOpen}
-              className="p-2 rounded-lg border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+              className="min-w-[40px] min-h-[40px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-lg border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
             >
               <MoreVertical className="w-4 h-4" />
             </button>
@@ -324,7 +334,8 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileNavOpen((v) => !v)}
             aria-label="Toggle mobile navigation"
-            className="lg:hidden p-2 rounded-lg border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200"
+            aria-expanded={mobileNavOpen}
+            className="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200"
           >
             {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>

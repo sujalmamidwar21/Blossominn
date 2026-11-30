@@ -5,6 +5,7 @@
 
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
+import { MobileBottomBar } from './components/MobileBottomBar';
 import { Navbar } from './components/Navbar';
 import { LodgeProvider, useLodge } from './context/LodgeContext';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
@@ -67,10 +68,15 @@ function LodgeShell() {
   const isPortalView = page === 'staff-dashboard' || page === 'admin-dashboard';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#161412] dark:bg-[#11100E] dark:text-[#F4EFE6]">
+    <div
+      className={`min-h-screen flex flex-col bg-[#FAF8F5] text-[#161412] dark:bg-[#11100E] dark:text-[#F4EFE6] ${
+        !isPortalView ? 'pb-[64px] lg:pb-0' : ''
+      }`}
+    >
       <Navbar />
       <main className="flex-1">{renderPage()}</main>
       {!isPortalView && <Footer />}
+      <MobileBottomBar />
     </div>
   );
 }
